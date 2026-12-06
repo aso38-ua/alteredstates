@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "alteredstates:cigarette",
+    "alteredstates:rolled_joint",
+    "alteredstates:wood_pipe",
+    "alteredstates:gold_pipe",
+    "alteredstates:wisdom_pipe",
+    "alteredstates:torito_cigar",
+    "alteredstates:lancero_cigar",
+    "alteredstates:esplendido_cigar",
+    "alteredstates:don_javier_cigar"
+  ]
+}

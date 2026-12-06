@@ -1,6 +1,7 @@
 package com.alteredstates;
 
 import com.alteredstates.compat.CompatManager;
+import com.alteredstates.compat.CuriosCompat;
 import com.alteredstates.compat.FarmersDelightCompat;
 import com.alteredstates.compat.fd.FDRecipes;
 import com.alteredstates.event.ClientEvents;
@@ -45,6 +46,10 @@ public class AlteredStates {
 
         if (CompatManager.FARMERS_DELIGHT) {
             FDRecipes.register(); // Esto registra las recetas custom de FD sin petar si no está
+        }
+
+        if (CompatManager.CURIOS) {
+            CuriosCompat.init();
         }
 
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {

@@ -41,6 +41,8 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.constant.DataTickets;
 import software.bernie.geckolib.util.GeckoLibUtil;
+import com.alteredstates.compat.CompatManager;
+import com.alteredstates.compat.CuriosCompat;
 
 /**
  * Base de TODO ítem fumable: cigarrillos, puros, porros, pipas...
@@ -270,7 +272,9 @@ public abstract class SmokableItem extends Item implements ISmokableItem, GeoIte
         long now = level.getGameTime();
         LivingEntity living = entity instanceof LivingEntity l ? l : null;
         SmokableData data = this.getData(stack);
-        boolean wornOnHead = living != null && living.getItemBySlot(EquipmentSlot.HEAD) == stack;
+        boolean wornOnHead = living != null && (
+                living.getItemBySlot(EquipmentSlot.HEAD) == stack
+                        || (CompatManager.CURIOS && CuriosCompat.isWornInCurios(living, stack)));
 
         if (wornOnHead && (data.headBurning() || data.isLit(now))) {
             if (!data.headBurning()) {
@@ -433,5 +437,14 @@ public abstract class SmokableItem extends Item implements ISmokableItem, GeoIte
     @Override
     public EquipmentSlot getEquipmentSlot() {
         return EquipmentSlot.HEAD;
+    }
+
+    @Override
+    public boolean canEquip(ItemStack stack, EquipmentSlot armorType, LivingEntity entity) {
+        if (armorType == EquipmentSlot.HEAD && CompatManager.CURIOS
+                && CuriosCompat.hasSmokableInCurios(entity)) {
+            return false;
+        }
+        return super.canEquip(stack, armorType, entity);
     }
 }

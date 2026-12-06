@@ -2,6 +2,8 @@ package com.alteredstates.event;
 
 import com.alteredstates.client.render.*;
 import com.alteredstates.client.PalSetup;
+import com.alteredstates.compat.CompatManager;
+import com.alteredstates.compat.CuriosClientCompat;
 import com.alteredstates.item.CigaretteItem;
 import com.alteredstates.registry.ModBlockEntities;
 import com.alteredstates.registry.ModItems;
@@ -64,6 +66,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> { // ItemProperties#register is not threadsafe, so we need to call it on the main thread
             PalSetup.register();
+            if (CompatManager.CURIOS) CuriosClientCompat.register();
             ItemProperties.register(
                     // The item to apply the property to.
                     ModItems.CIGARETTE.get(),

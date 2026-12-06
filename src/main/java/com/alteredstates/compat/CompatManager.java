@@ -19,6 +19,7 @@ public final class CompatManager {
     public static final boolean KALEIDOSCOPE      = ModList.get().isLoaded("kaleidoscope");
     public static final boolean BIOMES_O_PLENTY   = ModList.get().isLoaded("biomesoplenty");
     public static final boolean OH_THE_BIOMES     = ModList.get().isLoaded("byg");
+    public static final boolean CURIOS     = ModList.get().isLoaded("curios");
 
     private CompatManager() {}
 }
