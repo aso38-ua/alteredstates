@@ -9,7 +9,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 public class EmberLightSource extends ItemLightSource {
-    private static final int MAX_LIGHT = 7; // brasa suave; una antorcha es 14
+    private static final int MAX_LIGHT = 10; // brasa suave; una antorcha es 14
 
     public EmberLightSource(ResourceLocation id, Item item) {
         super(id, item, true); // true = no emite bajo el agua
