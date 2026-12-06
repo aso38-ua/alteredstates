@@ -239,6 +239,10 @@ dependencies {
     // --- CURIOS ---
     compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
     runtimeOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"
+
+    dependencies {
+        compileOnly "curse.maven:dynamiclights-reforged-551736:6044477"
+    }
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.

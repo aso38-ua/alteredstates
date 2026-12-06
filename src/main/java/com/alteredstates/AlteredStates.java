@@ -2,6 +2,7 @@ package com.alteredstates;
 
 import com.alteredstates.compat.CompatManager;
 import com.alteredstates.compat.CuriosCompat;
+import com.alteredstates.compat.DynamicLightsCompat;
 import com.alteredstates.compat.FarmersDelightCompat;
 import com.alteredstates.compat.fd.FDRecipes;
 import com.alteredstates.event.ClientEvents;
@@ -10,7 +11,9 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -54,6 +57,11 @@ public class AlteredStates {
 
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
             modEventBus.addListener(ClientEvents::registerRenderers);
+        }
+
+        if (FMLEnvironment.dist.isClient() && CompatManager.DYNAMIC_LIGHTS) {
+            modEventBus.addListener((FMLClientSetupEvent event) ->
+                    event.enqueueWork(DynamicLightsCompat::init));
         }
 
         LOGGER.info("[AlteredStates] Initializing — stay chill.");
