@@ -61,7 +61,7 @@ public class SmokableRenderer extends GeoItemRenderer<SmokableItem> implements F
     public void renderByItem(ItemStack stack, ItemDisplayContext context, PoseStack poseStack,
                              MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
 
-        rig.begin();
+        rig.begin(context);
         super.renderByItem(stack, context, poseStack, bufferSource, packedLight, packedOverlay);
         // Los brazos se dibujan DESPUÉS del ítem con matrices absolutas capturadas en renderRecursively.
         rig.flush(bufferSource, packedLight);
@@ -74,6 +74,9 @@ public class SmokableRenderer extends GeoItemRenderer<SmokableItem> implements F
 
         // Pipa (u otro fumable) sin carga: ni paper ni tip.
         String boneName = bone.getName();
+
+
+
         if (("paper".equals(boneName) || "tip".equals(boneName))
                 && !item.isLoaded(this.getCurrentItemStack())) {
             return;

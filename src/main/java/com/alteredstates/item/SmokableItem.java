@@ -1,5 +1,6 @@
 package com.alteredstates.item;
 
+import com.alteredstates.client.animation.FirstPersonRig;
 import com.alteredstates.client.render.SmokableRenderer;
 import com.alteredstates.component.SmokableData;
 import com.alteredstates.component.EmberState;
@@ -363,15 +364,22 @@ public abstract class SmokableItem extends Item implements ISmokableItem, GeoIte
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "first_person_smoke", state -> {
-            if (state.getData(DataTickets.ITEM_RENDER_PERSPECTIVE) != ItemDisplayContext.FIRST_PERSON_RIGHT_HAND) {
+            ItemDisplayContext perspective = state.getData(DataTickets.ITEM_RENDER_PERSPECTIVE);
+            if (!FirstPersonRig.isFirstPerson(perspective)) {
                 return PlayState.STOP;
             }
             LocalPlayer player = Minecraft.getInstance().player;
-            if (player == null || !player.getMainHandItem().is(this)) {
+            if (player == null) {
+                return state.setAndContinue(visuals.clips().idle());
+            }
+            // Mano que dibuja este render (el lado del contexto): principal u offhand.
+            InteractionHand hand = FirstPersonRig.handOf(perspective, player);
+            if (!player.getItemInHand(hand).is(this)) {
                 return state.setAndContinue(visuals.clips().idle());
             }
             FpClips clips = this.visuals.clips();
-            boolean smoking = player.isUsingItem() && player.getUseItem().is(this);
+            boolean smoking = player.isUsingItem() && player.getUsedItemHand() == hand
+                    && player.getUseItem().is(this);
             if (smoking) {
                 if (!state.isCurrentAnimation(clips.raiseHold())) {
                     state.resetCurrentAnimation();

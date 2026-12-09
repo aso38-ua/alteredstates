@@ -14,9 +14,12 @@ import com.zigythebird.playeranimcore.enums.PlayState;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-
 import java.util.HashMap;
 import java.util.Map;
+import com.zigythebird.playeranimcore.animation.layered.modifier.MirrorModifier;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.player.Player;
 
 public final class PalSetup {
 
@@ -35,6 +38,7 @@ public final class PalSetup {
         SmokeAnimation anim;
         int startTick;
         int lowerEndTick;
+        boolean left;
     }
 
     private record Clips(RawAnimation start, RawAnimation lower) {}
@@ -68,6 +72,13 @@ public final class PalSetup {
         return stack.getItem() instanceof ISmokableItem smokable ? smokable.getSmokeAnimation(stack) : null;
     }
 
+    /** true si el ítem en uso está en la mano izquierda (la que dibuja el brazo izquierdo). */
+    private static boolean usesLeftArm(Player player) {
+        HumanoidArm arm = player.getUsedItemHand() == InteractionHand.MAIN_HAND
+                ? player.getMainArm() : player.getMainArm().getOpposite();
+        return arm == HumanoidArm.LEFT;
+    }
+
     public static void register() {
         AlteredStates.LOGGER.info("[PAL debug] register()");
         registerSmokeLayer();
@@ -77,10 +88,15 @@ public final class PalSetup {
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(SMOKE_LAYER, 1500, player -> {
             final SmokeState st = new SmokeState();
 
+            final MirrorModifier mirror = new MirrorModifier();
+            mirror.enabled = false;
+
             PlayerAnimationController controller = new PlayerAnimationController(player, (c, state, animSetter) -> {
                 SmokeAnimation current = currentSmokeAnimation(player);
                 boolean smoking = current != null;
 
+                if (current != null && st.phase != Phase.SMOKING) st.left = usesLeftArm(player);
+                mirror.enabled = st.left;
 
                 switch (st.phase) {
                     case IDLE -> {
@@ -120,6 +136,8 @@ public final class PalSetup {
                 }
                 return PlayState.STOP;
             });
+
+            controller.addModifierLast(mirror);
 
             controller.setFirstPersonMode(FirstPersonMode.NONE);
             controller.setFirstPersonConfiguration(new FirstPersonConfiguration().setShowRightArm(true));

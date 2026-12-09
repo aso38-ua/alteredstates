@@ -3,11 +3,11 @@ package com.alteredstates.client.animation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import org.joml.Matrix4f;
 import software.bernie.geckolib.cache.object.GeoBone;
 import net.minecraft.world.item.ItemStack;
@@ -23,7 +23,11 @@ import net.minecraft.world.item.ItemStack;
  *
  * Una instancia por renderer (guarda los brazos del frame actual). Lo estático es la calibración.
  *
- * PASO 1: solo mano derecha principal. Zurdos = paso 1b (espejo del modelo y de los vértices).
+ * MANO IZQUIERDA (paso 1b, hecho): el contexto FIRST_PERSON_LEFT_HAND que pasa vanilla corresponde al
+ * lado físico de la mano (offhand de un diestro O mano principal de un zurdo), así que no hace falta
+ * mirar getMainArm(). Se reutiliza el MISMO geo _fp espejándolo respecto al ancla de la mano
+ * (scale(-1,1,1) antes del origen) y se dibuja el brazo contrario (rightArm -> brazo izquierdo).
+ * El item no necesita geo/animación aparte para la izquierda.
  */
 public final class FirstPersonRig {
 
@@ -32,9 +36,9 @@ public final class FirstPersonRig {
      * Valores de partida = los que usa Immersive Eating (tomados de su mod, ver notas). Son mutables
      * a propósito para poder ajustarlos en caliente con un comando de desarrollo, sin reiniciar.
      */
-    public static volatile float originX = -1.05f;
-    public static volatile float originY = -0.35f;
-    public static volatile float originZ = -0.80f;
+    public static volatile float originX = -0.5f;
+    public static volatile float originY = -0.51f;
+    public static volatile float originZ = -0.5f;
 
     /** Los renderers que quieran el rig se anuncian con esta interfaz; el mixin solo actúa sobre ellos. */
     public interface Host {
@@ -46,42 +50,49 @@ public final class FirstPersonRig {
 
     private final List<ArmAnchor.Captured> captured = new ArrayList<>();
 
+    /** true mientras se dibuja el frame actual en la mano izquierda (modelo espejado). */
+    private boolean mirrored;
+
     // ---------------------------------------------------------------- contexto
 
-    /** Paso 1: solo FIRST_PERSON_RIGHT_HAND. El paso 1b añadirá LEFT_HAND. */
+    /** Primera persona, cualquiera de las dos manos. */
     public static boolean isFirstPerson(ItemDisplayContext ctx) {
-        return ctx == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND;
+        return ctx == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND
+                || ctx == ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
     }
 
-    /** true si este stack lo dibuja nuestro rig (brazo incluido) en primera persona. */
-    public static boolean usesRig(ItemStack stack) {
-        Minecraft mc = Minecraft.getInstance();
-        if (stack.isEmpty() || mc.player == null || mc.player.getMainArm() != HumanoidArm.RIGHT) {
-            return false;
-        }
-        return IClientItemExtensions.of(stack).getCustomRenderer() instanceof Host host
-                && host.usesFirstPersonRig(stack);
+    /** Lado físico (pantalla) en el que se dibuja este contexto. */
+    public static boolean isLeft(ItemDisplayContext ctx) {
+        return ctx == ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
     }
 
-    /** ¿Este contexto corresponde a la mano principal del jugador (y no a la secundaria)? */
-    public static boolean isMainHandContext(ItemDisplayContext ctx) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) return false;
-        return ctx == (mc.player.getMainArm() == HumanoidArm.LEFT
-                ? ItemDisplayContext.FIRST_PERSON_LEFT_HAND
-                : ItemDisplayContext.FIRST_PERSON_RIGHT_HAND);
+    /**
+     * InteractionHand que corresponde a un contexto de primera persona: el lado de pantalla del
+     * contexto es el brazo principal -> MAIN_HAND, si no -> OFF_HAND.
+     */
+    public static InteractionHand handOf(ItemDisplayContext ctx, Player player) {
+        HumanoidArm side = isLeft(ctx) ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
+        return side == player.getMainArm() ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
     }
 
-    /** Lo llama el mixin justo antes de renderByItem. */
+    /**
+     * Lo llama el mixin justo antes de renderByItem. Para la mano izquierda se espeja TODA la escena
+     * respecto al ancla de la mano de vanilla antes de aplicar el origen: la posición del modelo
+     * queda reflejada (equivale a x' = -1 - originX de Immersive Eating) y la geometría espejada.
+     */
     public static void applyOrigin(PoseStack poseStack, ItemDisplayContext ctx) {
+        if (isLeft(ctx)) {
+            poseStack.scale(-1.0f, 1.0f, 1.0f);
+        }
         poseStack.translate(originX, originY, originZ);
     }
 
     // ---------------------------------------------------------------- ciclo de un frame
 
     /** Al empezar renderByItem. */
-    public void begin() {
+    public void begin(ItemDisplayContext ctx) {
         captured.clear();
+        mirrored = isLeft(ctx);
     }
 
     /**
@@ -90,14 +101,14 @@ public final class FirstPersonRig {
      */
     public boolean captureIfArm(PoseStack poseStack, GeoBone bone) {
         if (!ArmAnchor.isArmBone(bone)) return false;
-        ArmAnchor.Captured c = ArmAnchor.capture(poseStack, bone, false, new Matrix4f());
+        ArmAnchor.Captured c = ArmAnchor.capture(poseStack, bone, mirrored, new Matrix4f());
         if (c != null) captured.add(c);
         return true;
     }
 
     /** Al terminar renderByItem (las matrices capturadas son absolutas: el orden respecto al ítem da igual). */
     public void flush(MultiBufferSource buffer, int packedLight) {
-        for (ArmAnchor.Captured c : captured) ArmAnchor.render(c, buffer, packedLight, false);
+        for (ArmAnchor.Captured c : captured) ArmAnchor.render(c, buffer, packedLight, mirrored);
         captured.clear();
     }
 }
