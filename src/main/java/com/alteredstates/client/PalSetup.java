@@ -20,6 +20,8 @@ import com.zigythebird.playeranimcore.animation.layered.modifier.MirrorModifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
+import com.alteredstates.item.AnimatedConsumableItem;
+import com.alteredstates.item.ConsumeVisuals;
 
 public final class PalSetup {
 
@@ -45,6 +47,23 @@ public final class PalSetup {
 
     // Siempre las mismas instancias, para que PAL no reinicie la animación cada frame
     private static final Map<SmokeAnimation, Clips> CLIPS = new HashMap<>();
+
+    public static final ResourceLocation CONSUME_LAYER =
+            ResourceLocation.fromNamespaceAndPath(AlteredStates.MOD_ID, "consume_layer");
+
+    private static final Map<ResourceLocation, RawAnimation> CONSUME_CLIPS = new HashMap<>();
+
+    private static RawAnimation consumeClip(ResourceLocation id) {
+        return CONSUME_CLIPS.computeIfAbsent(id, i -> PlayerRawAnimationBuilder.begin()
+                .then(i, Animation.LoopType.PLAY_ONCE)
+                .build());
+    }
+
+    private static ConsumeVisuals currentConsume(LivingEntity entity) {
+        if (!entity.isUsingItem()) return null;
+        return entity.getUseItem().getItem() instanceof AnimatedConsumableItem c ? c.visuals() : null;
+    }
+
     private PalSetup() {}
 
     private static ResourceLocation suffixed(ResourceLocation base, String suffix) {
@@ -82,6 +101,7 @@ public final class PalSetup {
     public static void register() {
         AlteredStates.LOGGER.info("[PAL debug] register()");
         registerSmokeLayer();
+        registerConsumeLayer();   // <-- nueva
     }
 
     private static void registerSmokeLayer() {
@@ -143,6 +163,33 @@ public final class PalSetup {
             controller.setFirstPersonConfiguration(new FirstPersonConfiguration().setShowRightArm(true));
             controller.setFirstPersonFollowsCamera(true);
             //controller.addModifierLast(new FirstPersonBodyOffset(1.92f));
+            return controller;
+        });
+    }
+
+    private static void registerConsumeLayer() {
+        PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(CONSUME_LAYER, 1500, player -> {
+            final boolean[] active = {false};
+            final MirrorModifier mirror = new MirrorModifier();
+            mirror.enabled = false;
+
+            PlayerAnimationController controller = new PlayerAnimationController(player, (c, state, animSetter) -> {
+                ConsumeVisuals v = currentConsume(player);
+                if (v == null) {
+                    active[0] = false;
+                    c.forceAnimationReset();
+                    return PlayState.STOP;
+                }
+                if (active[0]) return PlayState.CONTINUE;
+                active[0] = true;
+                mirror.enabled = usesLeftArm(player);
+                return animSetter.setAnimation(consumeClip(v.thirdPerson()));
+            });
+
+            controller.addModifierLast(mirror);
+            controller.setFirstPersonMode(FirstPersonMode.NONE);
+            controller.setFirstPersonConfiguration(new FirstPersonConfiguration().setShowRightArm(true));
+            controller.setFirstPersonFollowsCamera(true);
             return controller;
         });
     }

@@ -54,15 +54,15 @@ public class ItemRendererMixin {
         //FirstPersonRig.applyOrigin(poseStack, ctx);
 
         poseStack.pushPose();
-        var in = new org.joml.Matrix4f(poseStack.last().pose());
+        //var in = new org.joml.Matrix4f(poseStack.last().pose());
         FirstPersonRig.applyOrigin(poseStack, ctx);
-        if ((alteredstates$dbg++ % 30) == 0) {
+        /*if ((alteredstates$dbg++ % 30) == 0) {
             var out = poseStack.last().pose();
             com.alteredstates.AlteredStates.LOGGER.info(
                     "[mixin-dbg] ctx={} detIn={} posIn=({},{},{}) detOut={} posOut=({},{},{})",
                     ctx, in.determinant(), in.m30(), in.m31(), in.m32(),
                     out.determinant(), out.m30(), out.m31(), out.m32());
-        }
+        }*/
 
         renderer.renderByItem(stack, ctx, poseStack, buffer, light, overlay);
         poseStack.popPose();

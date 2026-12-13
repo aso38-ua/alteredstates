@@ -21,16 +21,16 @@ import net.minecraft.world.phys.Vec3;
  * Polvo de cocaína. Se esnifa: brazo levantado hacia la cara (animación TOOT_HORN),
  * sonidos de sniffer y partículas de polvo junto a la nariz.
  */
-public class CocainePowderItem extends Item implements IProduct {
+public class CocainePowderItem extends AnimatedConsumableItem implements IProduct {
     private static final int SNIFF_TICKS = 32;
 
-    public CocainePowderItem(Properties properties) {
-        super(properties);
+    public CocainePowderItem(Properties properties, ConsumeVisuals visuals) {
+        super(properties, visuals);
     }
 
     @Override
     public UseAnim getUseAnimation(ItemStack stack) {
-        return UseAnim.TOOT_HORN;
+        return UseAnim.NONE;
     }
 
     @Override

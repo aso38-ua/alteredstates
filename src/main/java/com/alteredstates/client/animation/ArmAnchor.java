@@ -101,7 +101,7 @@ public final class ArmAnchor {
                 .scale(safe(size.x, 4.0f), safe(size.y, 12.0f), safe(size.z, 4.0f))
                 .translate(-vc.x(), -vc.y(), -vc.z());
 
-        Vector3f cam = poseStack.last().pose().transformPosition(target, new Vector3f());
+        /*Vector3f cam = poseStack.last().pose().transformPosition(target, new Vector3f());
         var mcDbg = Minecraft.getInstance();
         Matrix4f pm = poseStack.last().pose();
         if ((dbgCount++ % 20) == 0) {
@@ -110,7 +110,7 @@ public final class ArmAnchor {
                     mirrored, mcDbg.player != null && mcDbg.player.isUsingItem(), pm.determinant(),
                     pm.m00(), pm.m01(), pm.m02(), pm.m10(), pm.m11(), pm.m12(), pm.m20(), pm.m21(), pm.m22(),
                     pm.m30(), pm.m31(), pm.m32());
-        }
+        }*/
 
         return new Captured(rendered, pose, new Matrix3f((Matrix4fc) pose).normal());
     }

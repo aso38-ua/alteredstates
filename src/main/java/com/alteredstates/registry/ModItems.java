@@ -227,7 +227,7 @@ public class ModItems {
             () -> new CocaineRockItem(new Item.Properties()));
 
     public static final DeferredItem<Item> COCAINE_POWDER = ITEMS.register("cocaine_powder",
-            () -> new CocainePowderItem(new Item.Properties()));
+            () -> new CocainePowderItem(new Item.Properties(), ConsumeVisuals.of("cocaine")));
 
     public static final DeferredItem<Item> CUTTING_MIRROR = ITEMS.register("cutting_mirror",
             () -> new BlockItem(ModBlocks.CUTTING_MIRROR.get(), new Item.Properties()));
