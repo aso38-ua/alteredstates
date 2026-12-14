@@ -44,6 +44,8 @@ import software.bernie.geckolib.constant.DataTickets;
 import software.bernie.geckolib.util.GeckoLibUtil;
 import com.alteredstates.compat.CompatManager;
 import com.alteredstates.compat.CuriosCompat;
+import com.alteredstates.client.ClientPlayerAccess;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * Base de TODO ítem fumable: cigarrillos, puros, porros, pipas...
@@ -368,7 +370,7 @@ public abstract class SmokableItem extends Item implements ISmokableItem, GeoIte
             if (!FirstPersonRig.isFirstPerson(perspective)) {
                 return PlayState.STOP;
             }
-            LocalPlayer player = Minecraft.getInstance().player;
+            Player player = ClientPlayerAccess.get();
             if (player == null) {
                 return state.setAndContinue(visuals.clips().idle());
             }

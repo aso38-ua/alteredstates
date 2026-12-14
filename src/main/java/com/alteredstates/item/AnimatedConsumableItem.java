@@ -1,11 +1,13 @@
 package com.alteredstates.item;
 
+import com.alteredstates.client.ClientPlayerAccess;
 import com.alteredstates.client.animation.FirstPersonRig;
 import com.alteredstates.client.render.ConsumeRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import software.bernie.geckolib.animatable.GeoItem;
@@ -37,7 +39,7 @@ public abstract class AnimatedConsumableItem extends Item implements GeoItem {
             ItemDisplayContext perspective = state.getData(DataTickets.ITEM_RENDER_PERSPECTIVE);
             if (!FirstPersonRig.isFirstPerson(perspective)) return PlayState.STOP;
 
-            LocalPlayer player = Minecraft.getInstance().player;
+            Player player = ClientPlayerAccess.get();
             boolean using = false;
             if (player != null) {
                 InteractionHand hand = FirstPersonRig.handOf(perspective, player);
