@@ -457,4 +457,20 @@ public abstract class SmokableItem extends Item implements ISmokableItem, GeoIte
         }
         return super.canEquip(stack, armorType, entity);
     }
+
+    /** Para mobs: enciende el fumable al equiparlo (las pipas vacías no). */
+    public static void lightForMob(ItemStack stack, Level level) {
+        if (stack.getItem() instanceof SmokableItem item && item.isLoaded(stack) && !isLit(stack, level)) {
+            item.setData(stack, item.getData(stack).light(level.getGameTime()));
+            markLit(stack, level);
+        }
+    }
+
+    /** Congela el consumo "en cabeza" antes de que el stack caiga al suelo. */
+    public static void stopHeadBurn(ItemStack stack, Level level) {
+        if (stack.getItem() instanceof SmokableItem item && item.getData(stack).headBurning()) {
+            item.setData(stack, item.getData(stack).stopHeadBurn(level.getGameTime()));
+            setSmoking(stack, false, level);
+        }
+    }
 }

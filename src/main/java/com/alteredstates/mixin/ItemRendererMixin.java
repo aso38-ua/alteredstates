@@ -16,6 +16,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.Unique;
 import software.bernie.geckolib.animatable.client.GeoRenderProvider;
+import com.alteredstates.item.SmokableItem;
+import net.minecraft.world.entity.monster.ZombieVillager;
+import net.minecraft.world.entity.npc.Villager;
 
 /**
  * Sustituye el render vanilla del ítem en primera persona (mano derecha E izquierda) por el del propio
@@ -67,5 +70,24 @@ public class ItemRendererMixin {
         renderer.renderByItem(stack, ctx, poseStack, buffer, light, overlay);
         poseStack.popPose();
         ci.cancel();
+    }
+
+    // Ajuste en el espacio de CustomHeadLayer (1 px de modelo de entidad = 0.1).
+    // DY = -0.1875 cancela exactamente la subida que vanilla aplica a aldeanos.
+    @Unique private static final float alteredstates$NOSE_DX = 0.15f;
+    @Unique private static final float alteredstates$NOSE_DY = -0.1875f;
+    @Unique private static final float alteredstates$NOSE_DZ = 0.0f;
+
+    @Inject(
+            method = "renderStatic(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;"
+                    + "Lnet/minecraft/world/item/ItemDisplayContext;ZLcom/mojang/blaze3d/vertex/PoseStack;"
+                    + "Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/level/Level;III)V",
+            at = @At("HEAD"))
+    private void alteredstates$noseHeadOffset(LivingEntity entity, ItemStack stack, ItemDisplayContext ctx,
+                                              boolean leftHand, PoseStack poseStack, MultiBufferSource buffer,
+                                              Level level, int light, int overlay, int seed, CallbackInfo ci) {
+        if (ctx != ItemDisplayContext.HEAD || !(stack.getItem() instanceof SmokableItem)) return;
+        if (!(entity instanceof Villager || entity instanceof ZombieVillager)) return;
+        poseStack.translate(alteredstates$NOSE_DX, alteredstates$NOSE_DY, alteredstates$NOSE_DZ);
     }
 }
