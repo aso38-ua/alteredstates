@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
  * sonidos de sniffer y partículas de polvo junto a la nariz.
  */
 public class CocainePowderItem extends AnimatedConsumableItem implements IProduct {
-    private static final int SNIFF_TICKS = 32;
+    private static final int SNIFF_TICKS = 20;
 
     public CocainePowderItem(Properties properties, ConsumeVisuals visuals) {
         super(properties, visuals);
