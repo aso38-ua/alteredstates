@@ -129,4 +129,53 @@ public class ModBlocks {
                     .instabreak()
                     .sound(SoundType.CROP)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+
+    public static final DeferredBlock<Block> WILD_MYSTIC_MUSHROOM = BLOCKS.register("wild_mystic_mushroom",
+            () -> new WildMysticMushroomBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PURPLE)
+                    .noCollission()
+                    .instabreak()
+                    .sound(SoundType.GRASS)));
+
+    public static final DeferredBlock<Block> WILD_ONIRIC_MUSHROOM = BLOCKS.register("wild_oniric_mushroom",
+            () -> new WildOniricMushroomBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PURPLE)
+                    .noCollission()
+                    .instabreak()
+                    .sound(SoundType.GRASS)));
+
+    public static final DeferredBlock<Block> COCA_CROP = BLOCKS.register("coca_crop",
+            () -> new CocaCropBlock(BlockBehaviour.Properties.of()
+                    .noCollission()
+                    .randomTicks()
+                    .instabreak()
+                    .sound(SoundType.CROP)));
+
+    public static final DeferredBlock<Block> WILD_COCA = BLOCKS.register("wild_coca",
+            () -> new WildCocaBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.PLANT)
+                    .noCollission()
+                    .instabreak()
+                    .sound(SoundType.GRASS)));
+
+    public static final DeferredBlock<Block> CUTTING_MIRROR = BLOCKS.register("cutting_mirror",
+            () -> new CuttingMirrorBlock(BlockBehaviour.Properties.of()
+                    .strength(0.8f)
+                    .noOcclusion()
+                    .sound(SoundType.GLASS)));
+
+    public static final DeferredBlock<Block> INDUSTRIAL_CAULDRON = BLOCKS.register("industrial_cauldron",
+            () -> new IndustrialCauldronBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.0f)
+                    .noOcclusion()
+                    .sound(SoundType.METAL)));
+
+    public static final DeferredBlock<Block> LAB_FURNACE = BLOCKS.register("lab_furnace",
+            () -> new LabFurnaceBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.5f)
+                    .noOcclusion()
+                    .sound(SoundType.METAL)
+                    .lightLevel(s -> s.getValue(LabFurnaceBlock.LIT) ? 13 : 0)));
 }

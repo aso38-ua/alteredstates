@@ -27,6 +27,12 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
+import net.minecraft.core.Direction;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+
+import static com.alteredstates.block.DryingRackBlock.FACING;
 
 public class BongBlock extends BaseEntityBlock {
     // 🟢 Las propiedades van DENTRO de la clase
@@ -40,12 +46,13 @@ public class BongBlock extends BaseEntityBlock {
     public BongBlock(Properties properties) {
         super(properties);
         // Registramos el estado inicial: sin agua y sin hierba
-        this.registerDefaultState(this.stateDefinition.any().setValue(HAS_WATER, false).setValue(HAS_WEED, false));
+        this.registerDefaultState(this.stateDefinition.any().setValue(HAS_WATER, false).setValue(HAS_WEED, false).setValue(FACING, Direction.NORTH));
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(HAS_WATER, HAS_WEED);
+    protected void createBlockStateDefinition(
+            StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(HAS_WATER, HAS_WEED, FACING); // ← añadir FACING aquí
     }
 
     @Override protected MapCodec<? extends BaseEntityBlock> codec() { return null; }
@@ -94,6 +101,15 @@ public class BongBlock extends BaseEntityBlock {
                     // 🚀 MAGIA FINAL: El propio producto ejecuta sus efectos
                     if (substance.getItem() instanceof com.alteredstates.item.IBongable bongableProduct) {
                         bongableProduct.applyProductEffects(player, substance);
+                    }
+
+                    if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+                        int q = substance.getOrDefault(ModDataComponentTypes.QUALITY.get(), 1);
+                        if (substance.is(ModItems.INDICA_GROUND.get()) || substance.is(ModItems.SATIVA_GROUND.get())) {
+                            com.alteredstates.substance.SubstanceManager.onConsume(serverPlayer, "cannabis", substance, q);
+                        } else if (substance.is(ModItems.ROLLING_TOBACCO.get())) {
+                            com.alteredstates.substance.SubstanceManager.onConsume(serverPlayer, "tobacco", substance, q);
+                        }
                     }
 
                     handStack.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(player.getUsedItemHand()));

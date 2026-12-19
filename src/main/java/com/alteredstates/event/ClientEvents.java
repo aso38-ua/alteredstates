@@ -1,8 +1,9 @@
 package com.alteredstates.event;
 
-import com.alteredstates.client.render.DryingRackRenderer;
-import com.alteredstates.client.render.CuringJarRenderer;
-import com.alteredstates.client.render.BongRenderer;
+import com.alteredstates.client.render.*;
+import com.alteredstates.client.PalSetup;
+import com.alteredstates.compat.CompatManager;
+import com.alteredstates.compat.CuriosClientCompat;
 import com.alteredstates.item.CigaretteItem;
 import com.alteredstates.registry.ModBlockEntities;
 import com.alteredstates.registry.ModItems;
@@ -30,10 +31,17 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
         // 🔍 Si el ítem tiene el componente guardado internamente, lo mostramos
         if (stack.has(ModDataComponentTypes.QUALITY.get())) {
-            int quality = stack.getOrDefault(ModDataComponentTypes.QUALITY.get(), 1);
-
-            // Añade "⭐ Calidad: X" en color dorado al final de la descripción
-            event.getToolTip().add(Component.literal("⭐ Calidad: " + quality).withStyle(ChatFormatting.GOLD));
+            if (!(stack.getItem() instanceof com.alteredstates.item.RolledJointItem) && !(stack.getItem() instanceof com.alteredstates.item.CigaretteItem)) {
+                int quality = stack.getOrDefault(ModDataComponentTypes.QUALITY.get(), 1);
+                Component qualityName = switch (quality) {
+                    case 0 -> Component.translatable("tooltip.alteredstates.quality.bad");
+                    case 1 -> Component.translatable("tooltip.alteredstates.quality.regular");
+                    case 2 -> Component.translatable("tooltip.alteredstates.quality.normal");
+                    case 3 -> Component.translatable("tooltip.alteredstates.quality.good");
+                    default -> Component.translatable("tooltip.alteredstates.quality.premium");
+                };
+                event.getToolTip().add(Component.literal("⭐ ").append(Component.translatable("tooltip.alteredstates.quality_format", qualityName)).withStyle(ChatFormatting.GOLD));
+            }
         }
     }
 
@@ -48,11 +56,17 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
         event.registerBlockEntityRenderer(ModBlockEntities.ROLLING_TRAY.get(), com.alteredstates.client.render.RollingTrayRenderer::new);
 
         event.registerBlockEntityRenderer(ModBlockEntities.BONG.get(), BongRenderer::new);
+
+        event.registerBlockEntityRenderer(ModBlockEntities.INDUSTRIAL_CAULDRON.get(), IndustrialCauldronRenderer::new);
+
+        event.registerBlockEntityRenderer(ModBlockEntities.LAB_FURNACE.get(), LabFurnaceRenderer::new);
     }
 
     @SubscribeEvent // on the mod event bus only on the physical client
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> { // ItemProperties#register is not threadsafe, so we need to call it on the main thread
+            PalSetup.register();
+            if (CompatManager.CURIOS) CuriosClientCompat.register();
             ItemProperties.register(
                     // The item to apply the property to.
                     ModItems.CIGARETTE.get(),
