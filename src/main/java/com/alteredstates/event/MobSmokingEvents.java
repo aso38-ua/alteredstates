@@ -86,7 +86,7 @@ public class MobSmokingEvents {
     }
 
     private static void tryPickUp(ServerLevel level, Mob mob) {
-        if (!EventHooks.canEntityGrief(level, mob)) return;
+        //if (!EventHooks.canEntityGrief(level, mob)) return;
 
         List<ItemEntity> found = level.getEntitiesOfClass(ItemEntity.class,
                 mob.getBoundingBox().inflate(1.0, 0.25, 1.0),
